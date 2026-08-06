@@ -67,7 +67,7 @@ class APIError(GSpreadException):
         return self.__str__()
 
     def __reduce__(self) -> tuple:
-        return self.__class__, (self.response,)
+        return self.__class__, (self.response or None,)
 
 
 class SpreadsheetNotFound(GSpreadException):
