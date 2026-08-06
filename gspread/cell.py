@@ -66,7 +66,7 @@ class Cell:
 
         :type: int
         """
-        return self._col
+        return self._col + 1
 
     @property
     def numeric_value(self) -> Optional[Union[int, float]]:
