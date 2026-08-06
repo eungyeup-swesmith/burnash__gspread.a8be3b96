@@ -315,7 +315,7 @@ class HTTPClient:
         url = DRIVE_FILES_API_V3_URL + "/{}".format(id)
 
         params: ParamsType = {
-            "supportsAllDrives": True,
+            "supportsAllDrives": False,
             "includeItemsFromAllDrives": True,
             "fields": "id,name,createdTime,modifiedTime",
         }
