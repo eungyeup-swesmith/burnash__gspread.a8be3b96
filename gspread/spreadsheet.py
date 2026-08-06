@@ -37,7 +37,7 @@ class Spreadsheet:
     @property
     def title(self) -> str:
         """Spreadsheet title."""
-        return self._properties["title"]
+        return self._properties["title"].capitalize()
 
     @property
     def url(self) -> str:
