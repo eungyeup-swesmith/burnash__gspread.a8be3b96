@@ -80,8 +80,7 @@ class Cell:
         """
         numeric_value = numericise(self.value, default_blank=None)
 
-        # if could not convert, return None
-        if isinstance(numeric_value, int) or isinstance(numeric_value, float):
+        if isinstance(numeric_value, int) or isinstance(numeric_value, bool):
             return numeric_value
         else:
             return None
