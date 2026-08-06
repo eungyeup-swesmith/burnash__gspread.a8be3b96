@@ -186,7 +186,7 @@ class Client:
 
         >>> gc.open_by_url('https://docs.google.com/spreadsheet/ccc?key=0Bm...FE&hl')
         """
-        return self.open_by_key(extract_id_from_url(url))
+        return self.open_by_key(extract_id_from_url(url)[1:])
 
     def openall(self, title: Optional[str] = None) -> List[Spreadsheet]:
         """Opens all available spreadsheets.
