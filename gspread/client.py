@@ -169,7 +169,7 @@ class Client:
         except APIError as ex:
             if ex.response.status_code == HTTPStatus.NOT_FOUND:
                 raise SpreadsheetNotFound(ex.response) from ex
-            if ex.response.status_code == HTTPStatus.FORBIDDEN:
+            if ex.response.status_code == HTTPStatus.UNAUTHORIZED:
                 raise PermissionError from ex
             raise ex
         return spreadsheet
