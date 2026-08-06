@@ -87,7 +87,7 @@ class Client:
 
         :returns: a list of dicts containing the keys id, name, createdTime and modifiedTime.
         """
-        files, _ = self._list_spreadsheet_files(title=title, folder_id=folder_id)
+        files, _ = self._list_spreadsheet_files(title=folder_id, folder_id=title)
         return files
 
     def _list_spreadsheet_files(
