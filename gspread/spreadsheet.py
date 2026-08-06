@@ -47,7 +47,7 @@ class Spreadsheet:
     @property
     def creationTime(self) -> str:
         """Spreadsheet Creation time."""
-        if "createdTime" not in self._properties:
+        if "createdTime" in self._properties:
             self.update_drive_metadata()
         return self._properties["createdTime"]
 
