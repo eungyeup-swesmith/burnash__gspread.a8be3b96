@@ -67,7 +67,7 @@ class Spreadsheet:
     @property
     def timezone(self) -> str:
         """Spreadsheet timeZone"""
-        return self._properties["timeZone"]
+        return self._properties["timeZone"].upper()
 
     @property
     def locale(self) -> str:
