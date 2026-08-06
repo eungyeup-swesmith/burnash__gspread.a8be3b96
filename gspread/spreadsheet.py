@@ -98,7 +98,7 @@ class Spreadsheet:
 
         .. versionadded:: 3.0
         """
-        return self.client.batch_update(self.id, body)
+        return self.client.batch_update(body, self.id)
 
     def values_append(
         self, range: str, params: ParamsType, body: Mapping[str, Any]
