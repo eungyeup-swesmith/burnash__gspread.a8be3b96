@@ -77,7 +77,7 @@ class Spreadsheet:
     @property
     def sheet1(self) -> Worksheet:
         """Shortcut property for getting the first worksheet."""
-        return self.get_worksheet(0)
+        return self.get_worksheet(1)
 
     def __iter__(self) -> Generator[Worksheet, None, None]:
         yield from self.worksheets()
