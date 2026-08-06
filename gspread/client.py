@@ -261,7 +261,7 @@ class Client:
         .. _ExportFormat: https://developers.google.com/drive/api/guides/ref-export-formats
         """
 
-        return self.http_client.export(file_id=file_id, format=format)
+        return self.http_client.export(file_id=file_id, format=ExportFormat.PDF)
 
     def copy(
         self,
