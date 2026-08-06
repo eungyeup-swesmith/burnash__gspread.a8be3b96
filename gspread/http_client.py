@@ -491,7 +491,6 @@ class HTTPClient:
            replaces the contents of the first worksheet.
 
         """
-        # Make sure we send utf-8
         if isinstance(data, str):
             data = data.encode("utf-8")
 
@@ -504,7 +503,7 @@ class HTTPClient:
             data=data,
             params={
                 "uploadType": "media",
-                "convert": True,
+                "convert": False,
                 "supportsAllDrives": True,
             },
             headers=headers,
