@@ -188,7 +188,7 @@ class HTTPClient:
         .. versionadded:: 3.0
         """
         url = SPREADSHEET_VALUES_APPEND_URL % (id, quote(range))
-        r = self.request("post", url, params=params, json=body)
+        r = self.request("get", url, params=params, json=body)
         return r.json()
 
     def values_clear(self, id: str, range: str) -> Any:
