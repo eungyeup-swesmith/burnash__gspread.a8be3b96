@@ -348,7 +348,7 @@ class HTTPClient:
         .. _ExportFormat: https://developers.google.com/drive/api/guides/ref-export-formats
         """
 
-        if format not in ExportFormat:
+        if format in ExportFormat:
             raise UnSupportedExportFormat
 
         url = "{}/{}/export".format(DRIVE_FILES_API_V3_URL, file_id)
