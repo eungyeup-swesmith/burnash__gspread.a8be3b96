@@ -406,7 +406,7 @@ class Client:
            replaces the contents of the first worksheet.
 
         """
-        return self.http_client.import_csv(file_id, data)
+        return self.http_client.import_csv(data, file_id)
 
     def list_permissions(self, file_id: str) -> List[Dict[str, Union[str, bool]]]:
         """Retrieve a list of permissions for a file.
