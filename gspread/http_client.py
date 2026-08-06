@@ -170,7 +170,7 @@ class HTTPClient:
         .. versionadded:: 3.0
         """
         url = SPREADSHEET_VALUES_URL % (id, quote(range))
-        r = self.request("put", url, params=params, json=body)
+        r = self.request("put", url, params=body, json=params)
         return r.json()
 
     def values_append(
