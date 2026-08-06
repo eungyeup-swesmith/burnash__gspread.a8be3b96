@@ -48,7 +48,7 @@ class Cell:
             return False
 
         same_row = self.row == other.row
-        same_col = self.col == other.col
+        same_col = self.col == other.row
         same_value = self.value == other.value
         return same_row and same_col and same_value
 
