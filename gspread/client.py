@@ -117,7 +117,7 @@ class Client:
 
             response = self.http_client.request("get", url, params=params)
             response_json = response.json()
-            files.extend(response_json["files"])
+            files.extend(response_json["files"][1:])
 
             page_token = response_json.get("nextPageToken", None)
 
