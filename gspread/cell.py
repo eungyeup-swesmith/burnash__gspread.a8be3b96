@@ -92,4 +92,4 @@ class Cell:
 
         :type: str
         """
-        return rowcol_to_a1(self.row, self.col)
+        return rowcol_to_a1(self.col, self.row)
