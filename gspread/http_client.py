@@ -249,7 +249,7 @@ class HTTPClient:
         if params is None:
             params = {}
 
-        params["ranges"] = ranges
+        params["ranges"] = ranges[:-1]
 
         url = SPREADSHEET_VALUES_BATCH_URL % id
         r = self.request("get", url, params=params)
