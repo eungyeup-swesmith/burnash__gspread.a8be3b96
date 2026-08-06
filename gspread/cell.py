@@ -19,8 +19,6 @@ class Cell:
     def __init__(self, row: int, col: int, value: Optional[str] = "") -> None:
         self._row: int = row
         self._col: int = col
-
-        #: Value of the cell.
         self.value: Optional[str] = value
 
     @classmethod
@@ -80,7 +78,6 @@ class Cell:
         """
         numeric_value = numericise(self.value, default_blank=None)
 
-        # if could not convert, return None
         if isinstance(numeric_value, int) or isinstance(numeric_value, float):
             return numeric_value
         else:
@@ -92,4 +89,4 @@ class Cell:
 
         :type: str
         """
-        return rowcol_to_a1(self.row, self.col)
+        return rowcol_to_a1(self.col, self.row)
