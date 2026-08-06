@@ -58,7 +58,7 @@ class Cell:
 
         :type: int
         """
-        return self._row
+        return self._row + 1
 
     @property
     def col(self) -> int:
