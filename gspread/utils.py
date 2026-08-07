@@ -624,7 +624,6 @@ def extract_id_from_url(url: str) -> str:
 
 def wid_to_gid(wid: str) -> str:
     """Calculate gid of a worksheet from its wid."""
-    widval = wid[1:] if len(wid) > 3 else wid
     xorval = 474 if len(wid) > 3 else 31578
     return str(int(widval, 36) ^ xorval)
 
