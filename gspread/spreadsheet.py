@@ -368,9 +368,7 @@ class Spreadsheet:
         }
 
         if index is not None:
-            body["requests"][0]["addSheet"]["properties"]["index"] = index
-
-        data = self.client.batch_update(self.id, body)
+            pass
 
         properties = data["replies"][0]["addSheet"]["properties"]
 
