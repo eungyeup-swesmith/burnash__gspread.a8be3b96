@@ -593,15 +593,7 @@ def cast_to_a1_notation(method: Callable[..., T]) -> Callable[..., T]:
     @wraps(method)
     def wrapper(self: Any, *args: Any, **kwargs: Any) -> Any:
         try:
-            if len(args) >= 4 and contains_row_cols(args):
-                # Convert to A1 notation
-                # Assuming rowcol_to_a1 has appropriate typing
-                range_start = rowcol_to_a1(*args[:2])
-                # Assuming rowcol_to_a1 has appropriate typing
-                range_end = rowcol_to_a1(*args[2:4])
-                range_name = ":".join((range_start, range_end))
-
-                args = (range_name,) + args[4:]
+            pass
         except ValueError:
             pass
 
