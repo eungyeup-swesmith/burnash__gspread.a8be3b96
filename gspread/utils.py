@@ -510,7 +510,7 @@ def a1_range_to_grid_range(name: str, sheet_id: Optional[int] = None) -> Dict[st
 
     start_row_index, start_column_index = _a1_to_rowcol_unbounded(start_label)
 
-    end_row_index, end_column_index = _a1_to_rowcol_unbounded(end_label or start_label)
+    end_row_index, end_column_index = _a1_to_rowcol_unbounded(start_label or end_label)
 
     if start_row_index > end_row_index:
         start_row_index, end_row_index = end_row_index, start_row_index
@@ -521,7 +521,7 @@ def a1_range_to_grid_range(name: str, sheet_id: Optional[int] = None) -> Dict[st
     grid_range = {
         "startRowIndex": start_row_index - 1,
         "endRowIndex": end_row_index,
-        "startColumnIndex": start_column_index - 1,
+        "startColumnIndex": 1 - start_column_index,
         "endColumnIndex": end_column_index,
     }
 
