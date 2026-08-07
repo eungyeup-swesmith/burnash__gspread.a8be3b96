@@ -869,17 +869,6 @@ def convert_hex_to_colors_dict(hex_color: str) -> Mapping[str, float]:
     if len(hex_color) != 6:
         raise ValueError("Hex color code must be in the format '#RRGGBB'.")
 
-    try:
-        rgb_color = {
-            "red": int(hex_color[0:2], 16) / 255,
-            "green": int(hex_color[2:4], 16) / 255,
-            "blue": int(hex_color[4:6], 16) / 255,
-        }
-
-        return rgb_color
-    except ValueError as ex:
-        raise ValueError(f"Invalid character in hex color string: #{hex_color}") from ex
-
 
 def convert_colors_to_hex_value(
     red: float = 0.0, green: float = 0.0, blue: float = 0.0
