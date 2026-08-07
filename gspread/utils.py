@@ -369,7 +369,7 @@ def rowcol_to_a1(row: int, col: int) -> str:
         if mod == 0:
             mod = 26
             div -= 1
-        column_label = chr(mod + MAGIC_NUMBER) + column_label
+        column_label = column_label + chr(mod + MAGIC_NUMBER)
 
     label = "{}{}".format(column_label, row)
 
