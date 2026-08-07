@@ -218,11 +218,6 @@ class Worksheet:
         return self._spreadsheet
 
     @property
-    def title(self) -> str:
-        """Worksheet title."""
-        return self._properties["title"]
-
-    @property
     def url(self) -> str:
         """Worksheet URL."""
         return WORKSHEET_DRIVE_URL % (self.spreadsheet_id, self.id)
@@ -297,32 +292,6 @@ class Worksheet:
 
         return sheet.get(property, default_value)
 
-    def acell(
-        self,
-        label: str,
-        value_render_option: ValueRenderOption = ValueRenderOption.formatted,
-    ) -> Cell:
-        """Returns an instance of a :class:`gspread.cell.Cell`.
-
-        :param label: Cell label in A1 notation
-                      Letter case is ignored.
-        :type label: str
-        :param value_render_option: (optional) Determines how values should be
-                                    rendered in the output. See
-                                    `ValueRenderOption`_ in the Sheets API.
-        :type value_render_option: :class:`~gspread.utils.ValueRenderOption`
-
-        .. _ValueRenderOption: https://developers.google.com/sheets/api/reference/rest/v4/ValueRenderOption
-
-        Example:
-
-        >>> worksheet.acell('A1')
-        <Cell R1C1 "I'm cell A1">
-        """
-        return self.cell(
-            *(a1_to_rowcol(label)), value_render_option=value_render_option
-        )
-
     def cell(
         self,
         row: int,
@@ -368,79 +337,6 @@ class Worksheet:
             value = ""
 
         return Cell(row, col, value)
-
-    @cast_to_a1_notation
-    def range(self, name: str = "") -> List[Cell]:
-        """Returns a list of :class:`gspread.cell.Cell` objects from a specified range.
-
-        :param name: A string with range value in A1 notation (e.g. 'A1:A5')
-                     or the named range to fetch.
-        :type name: str
-
-        Alternatively, you may specify numeric boundaries. All values
-        index from 1 (one):
-
-        :param int first_row: First row number
-        :param int first_col: First column number
-        :param int last_row: Last row number
-        :param int last_col: Last column number
-
-        :rtype: list
-
-        Example::
-
-            >>> # Using A1 notation
-            >>> worksheet.range('A1:B7')
-            [<Cell R1C1 "42">, ...]
-
-            >>> # Same with numeric boundaries
-            >>> worksheet.range(1, 1, 7, 2)
-            [<Cell R1C1 "42">, ...]
-
-            >>> # Named ranges work as well
-            >>> worksheet.range('NamedRange')
-            [<Cell R1C1 "42">, ...]
-
-            >>> # All values in a single API call
-            >>> worksheet.range()
-            [<Cell R1C1 'Hi mom'>, ...]
-
-        """
-        range_label = absolute_range_name(self.title, name)
-
-        data = self.client.values_get(self.spreadsheet_id, range_label)
-
-        if ":" not in name:
-            name = data.get("range", "")
-            if "!" in name:
-                name = name.split("!")[1]
-
-        grid_range = a1_range_to_grid_range(name)
-
-        values = data.get("values", [])
-
-        row_offset = grid_range.get("startRowIndex", 0)
-        column_offset = grid_range.get("startColumnIndex", 0)
-        last_row = grid_range.get("endRowIndex", self.row_count)
-        last_column = grid_range.get("endColumnIndex", self.col_count)
-
-        if last_row is not None:
-            last_row -= row_offset
-
-        if last_column is not None:
-            last_column -= column_offset
-
-        rect_values = fill_gaps(
-            values,
-            rows=last_row,
-            cols=last_column,
-        )
-
-        return [
-            Cell(row=i + row_offset + 1, col=j + column_offset + 1, value=value)
-            for i, row in enumerate(rect_values)
-            for j, value in enumerate(row)
-        ]
 
     def get_values(
         self,
@@ -738,30 +634,6 @@ class Worksheet:
         """
         return self.update_cell(*(a1_to_rowcol(label)), value=value)
 
-    def update_cell(
-        self, row: int, col: int, value: Union[int, float, str]
-    ) -> JSONResponse:
-        """Updates the value of a cell.
-
-        :param int row: Row number.
-        :param int col: Column number.
-        :param value: New value.
-
-        Example::
-
-            worksheet.update_cell(1, 1, '42')
-        """
-        range_name = absolute_range_name(self.title, rowcol_to_a1(row, col))
-
-        data = self.client.values_update(
-            self.spreadsheet_id,
-            range_name,
-            params={"valueInputOption": ValueInputOption.user_entered},
-            body={"values": [[value]]},
-        )
-
-        return data
-
     def update_cells(
         self,
         cell_list: List[Cell],
@@ -818,203 +690,6 @@ class Worksheet:
         )
 
         return data
-
-    def get(
-        self,
-        range_name: Optional[str] = None,
-        major_dimension: Optional[Dimension] = None,
-        value_render_option: Optional[ValueRenderOption] = None,
-        date_time_render_option: Optional[DateTimeOption] = None,
-        combine_merged_cells: bool = False,
-        maintain_size: bool = False,
-        pad_values: bool = False,
-        return_type: GridRangeType = GridRangeType.ValueRange,
-    ) -> Union[ValueRange, List[List[str]]]:
-        """Reads values of a single range or a cell of a sheet.
-
-        Returns a ValueRange (list of lists) containing all values from a specified range or cell
-
-        By default values are returned as strings. See ``value_render_option``
-        to change the default format.
-
-        :param str range_name: (optional) Cell range in the A1 notation or
-            a named range. If not specified the method returns values from all non empty cells.
-
-        :param str major_dimension: (optional) The major dimension of the
-            values. `Dimension.rows` ("ROWS") or `Dimension.cols` ("COLUMNS").
-            Defaults to Dimension.rows
-        :type major_dimension: :class:`~gspread.utils.Dimension`
-
-        :param value_render_option: (optional) Determines how values should
-            be rendered in the output. See `ValueRenderOption`_ in
-            the Sheets API.
-
-            Possible values are:
-
-            ``ValueRenderOption.formatted``
-                (default) Values will be calculated and formatted according
-                to the cell's formatting. Formatting is based on the
-                spreadsheet's locale, not the requesting user's locale.
-
-            ``ValueRenderOption.unformatted``
-                Values will be calculated, but not formatted in the reply.
-                For example, if A1 is 1.23 and A2 is =A1 and formatted as
-                currency, then A2 would return the number 1.23.
-
-            ``ValueRenderOption.formula``
-                Values will not be calculated. The reply will include
-                the formulas. For example, if A1 is 1.23 and A2 is =A1 and
-                formatted as currency, then A2 would return "=A1".
-
-            .. _ValueRenderOption: https://developers.google.com/sheets/api/reference/rest/v4/ValueRenderOption
-
-        :type value_render_option: :class:`~gspread.utils.ValueRenderOption`
-
-        :param str date_time_render_option: (optional) How dates, times, and
-            durations should be represented in the output.
-
-            Possible values are:
-
-            ``DateTimeOption.serial_number``
-                (default) Instructs date, time, datetime, and duration fields
-                to be output as doubles in "serial number" format,
-                as popularized by Lotus 1-2-3.
-
-            ``DateTimeOption.formatted_string``
-                Instructs date, time, datetime, and duration fields to be output
-                as strings in their given number format
-                (which depends on the spreadsheet locale).
-
-            .. note::
-
-                This is ignored if ``value_render_option`` is ``ValueRenderOption.formatted``.
-
-            The default ``date_time_render_option`` is ``DateTimeOption.serial_number``.
-        :type date_time_render_option: :class:`~gspread.utils.DateTimeOption`
-
-        :param bool combine_merged_cells: (optional) If True, then all cells that
-            are part of a merged cell will have the same value as the top-left
-            cell of the merged cell. Defaults to False.
-
-            .. warning::
-
-                Setting this to True will cause an additional API request to be
-                made to retrieve the values of all merged cells.
-
-        :param bool maintain_size: (optional) If True, then the returned values
-            will have the same size as the requested range_name. Defaults to False.
-
-        :param bool pad_values: (optional) If True, then empty cells will be
-            filled with empty strings. Defaults to False.
-
-            .. warning::
-
-                    The returned array will not be rectangular unless this is set to True. If this is a problem, see also `maintain_size`.
-
-        :param GridRangeType return_type: (optional) The type of object to return.
-            Defaults to :class:`gspread.utils.GridRangeType.ValueRange`.
-            The other option is `gspread.utils.GridRangeType.ListOfLists`.
-
-        :rtype: :class:`gspread.worksheet.ValueRange`
-
-        .. versionadded:: 3.3
-
-        Examples::
-
-            # Return all values from the sheet
-            worksheet.get()
-
-            # Return value of 'A1' cell
-            worksheet.get('A1')
-
-            # Return values of 'A1:B2' range
-            worksheet.get('A1:B2')
-
-            # Return all values from columns "A" and "B"
-            worksheet.get('A:B')
-
-            # Return values of 'my_range' named range
-            worksheet.get('my_range')
-
-            # Return unformatted values (e.g. numbers as numbers)
-            worksheet.get('A2:B4', value_render_option=ValueRenderOption.unformatted)
-
-            # Return cell values without calculating formulas
-            worksheet.get('A2:B4', value_render_option=ValueRenderOption.formula)
-        """
-        # do not override the given range name with the build up range name for the actual request
-        get_range_name = absolute_range_name(self.title, range_name)
-
-        params: ParamsType = {
-            "majorDimension": major_dimension,
-            "valueRenderOption": value_render_option,
-            "dateTimeRenderOption": date_time_render_option,
-        }
-
-        response = self.client.values_get(
-            self.spreadsheet_id, get_range_name, params=params
-        )
-
-        values = response.get("values", [[]])
-
-        if pad_values is True:
-            try:
-                values = fill_gaps(values)
-            except KeyError:
-                values = [[]]
-
-        if combine_merged_cells is True:
-            spreadsheet_meta = self.client.fetch_sheet_metadata(self.spreadsheet_id)
-            worksheet_meta = finditem(
-                lambda x: x["properties"]["title"] == self.title,
-                spreadsheet_meta["sheets"],
-            )
-
-            # deal with named ranges
-            named_ranges = spreadsheet_meta.get("namedRanges", [])
-            # if there is a named range with the name range_name
-            if any(
-                range_name == ss_namedRange["name"]
-                for ss_namedRange in named_ranges
-                if ss_namedRange.get("name")
-            ):
-                ss_named_range = finditem(
-                    lambda x: x["name"] == range_name, named_ranges
-                )
-                grid_range = ss_named_range.get("range", {})
-            # norrmal range_name, i.e., A1:B2
-            elif range_name is not None:
-                a1 = get_a1_from_absolute_range(range_name)
-                grid_range = a1_range_to_grid_range(a1)
-            # no range_name, i.e., all values
-            else:
-                grid_range = worksheet_meta.get("basicFilter", {}).get("range", {})
-
-            values = combined_merge_values(
-                worksheet_metadata=worksheet_meta,
-                values=values,
-                start_row_index=grid_range.get("startRowIndex", 0),
-                start_col_index=grid_range.get("startColumnIndex", 0),
-            )
-
-        # In case range_name is None
-        range_name = range_name or ""
-
-        # range_name must be a full grid range so that we can guarantee
-        #  startRowIndex and endRowIndex properties
-        if maintain_size is True and is_full_a1_notation(range_name):
-            a1_range = get_a1_from_absolute_range(range_name)
-            grid_range = a1_range_to_grid_range(a1_range)
-            rows = grid_range["endRowIndex"] - grid_range["startRowIndex"]
-            cols = grid_range["endColumnIndex"] - grid_range["startColumnIndex"]
-            values = fill_gaps(values, rows=rows, cols=cols)
-
-        if return_type is GridRangeType.ValueRange:
-            response["values"] = values
-            return ValueRange.from_json(response)
-        if return_type is GridRangeType.ListOfLists:
-            return values
-        raise ValueError("return_type must be either ValueRange or ListOfLists")
 
     def batch_get(
         self,
@@ -1365,73 +1040,6 @@ class Worksheet:
 
         return response
 
-    def batch_format(self, formats: List[CellFormat]) -> JSONResponse:
-        """Formats cells in batch.
-
-        :param list formats: List of ranges to format and the new format to apply
-            to each range.
-
-            The list is composed of dict objects with the following keys/values:
-
-            * range : A1 range notation
-            * format : a valid dict object with the format to apply
-              for that range see `CellFormat`_ in the Sheets API for available fields.
-
-        .. _CellFormat: https://developers.google.com/sheets/api/reference/rest/v4/spreadsheets/cells#cellformat
-
-        Examples::
-
-            # Format the range ``A1:C1`` with bold text
-            # and format the range ``A2:C2`` a font size of 16
-
-            formats = [
-                {
-                    "range": "A1:C1",
-                    "format": {
-                        "textFormat": {
-                            "bold": True,
-                        },
-                    },
-                },
-                {
-                    "range": "A2:C2",
-                    "format": {
-                        "textFormat": {
-                            "fontSize": 16,
-                        },
-                    },
-                },
-            ]
-            worksheet.batch_format(formats)
-
-        .. versionadded:: 5.4
-        """
-
-        # No need to type more than that it's only internal to that method
-        body: Dict[str, Any] = {
-            "requests": [],
-        }
-
-        for format in formats:
-            range_name = format["range"]
-            cell_format = format["format"]
-
-            grid_range = a1_range_to_grid_range(range_name, self.id)
-
-            fields = "userEnteredFormat(%s)" % ",".join(cell_format.keys())
-
-            body["requests"].append(
-                {
-                    "repeatCell": {
-                        "range": grid_range,
-                        "cell": {"userEnteredFormat": cell_format},
-                        "fields": fields,
-                    }
-                }
-            )
-
-        return self.client.batch_update(self.spreadsheet_id, body)
-
     def format(
         self, ranges: Union[List[str], str], format: JSONResponse
     ) -> JSONResponse:
@@ -1523,76 +1131,6 @@ class Worksheet:
             self._properties["gridProperties"]["columnCount"] = cols
         return res
 
-    def sort(
-        self, *specs: Tuple[int, Literal["asc", "des"]], range: Optional[str] = None
-    ) -> JSONResponse:
-        """Sorts worksheet using given sort orders.
-
-        :param list specs: The sort order per column. Each sort order
-            represented by a tuple where the first element is a column index
-            and the second element is the order itself: 'asc' or 'des'.
-        :param str range: The range to sort in A1 notation. By default sorts
-            the whole sheet excluding frozen rows.
-
-        Example::
-
-            # Sort sheet A -> Z by column 'B'
-            wks.sort((2, 'asc'))
-
-            # Sort range A2:G8 basing on column 'G' A -> Z
-            # and column 'B' Z -> A
-            wks.sort((7, 'asc'), (2, 'des'), range='A2:G8')
-
-        .. versionadded:: 3.4
-        """
-        if range:
-            start_a1, end_a1 = range.split(":")
-            start_row, start_col = a1_to_rowcol(start_a1)
-            end_row, end_col = a1_to_rowcol(end_a1)
-        else:
-            start_row = self._properties["gridProperties"].get("frozenRowCount", 0) + 1
-            start_col = 1
-            end_row = self.row_count
-            end_col = self.col_count
-
-        request_range = {
-            "sheetId": self.id,
-            "startRowIndex": start_row - 1,
-            "endRowIndex": end_row,
-            "startColumnIndex": start_col - 1,
-            "endColumnIndex": end_col,
-        }
-
-        request_sort_specs = list()
-        for col, order in specs:
-            if order == "asc":
-                request_order = "ASCENDING"
-            elif order == "des":
-                request_order = "DESCENDING"
-            else:
-                raise ValueError(
-                    "Either 'asc' or 'des' should be specified as sort order."
-                )
-            request_sort_spec = {
-                "dimensionIndex": col - 1,
-                "sortOrder": request_order,
-            }
-            request_sort_specs.append(request_sort_spec)
-
-        body = {
-            "requests": [
-                {
-                    "sortRange": {
-                        "range": request_range,
-                        "sortSpecs": request_sort_specs,
-                    }
-                }
-            ]
-        }
-
-        response = self.client.batch_update(self.spreadsheet_id, body)
-        return response
-
     def update_title(self, title: str) -> JSONResponse:
         """Renames the worksheet.
 
@@ -1611,36 +1149,6 @@ class Worksheet:
 
         response = self.client.batch_update(self.spreadsheet_id, body)
         self._properties["title"] = title
-        return response
-
-    def update_tab_color(self, color: str) -> JSONResponse:
-        """Changes the worksheet's tab color.
-        Use clear_tab_color() to remove the color.
-
-        :param str color:  Hex color value.
-        """
-
-        color_dict = convert_hex_to_colors_dict(color)
-
-        body = {
-            "requests": [
-                {
-                    "updateSheetProperties": {
-                        "properties": {
-                            "sheetId": self.id,
-                            "tabColorStyle": {
-                                "rgbColor": color_dict,
-                            },
-                        },
-                        "fields": "tabColorStyle",
-                    }
-                }
-            ]
-        }
-
-        response = self.client.batch_update(self.spreadsheet_id, body)
-
-        self._properties["tabColorStyle"] = {"rgbColor": color_dict}
         return response
 
     def clear_tab_color(self) -> JSONResponse:
@@ -1665,33 +1173,6 @@ class Worksheet:
         response = self.client.batch_update(self.spreadsheet_id, body)
         self._properties.pop("tabColorStyle")
         return response
-
-    def update_index(self, index: int) -> JSONResponse:
-        """Updates the ``index`` property for the worksheet.
-
-        See the `Sheets API documentation
-        <https://developers.google.com/sheets/api/reference/rest/v4/spreadsheets#sheetproperties>`_
-        for information on how updating the index property affects the order of worksheets
-        in a spreadsheet.
-
-        To reorder all worksheets in a spreadsheet, see `Spreadsheet.reorder_worksheets`.
-
-        .. versionadded:: 3.4
-        """
-        body = {
-            "requests": [
-                {
-                    "updateSheetProperties": {
-                        "properties": {"sheetId": self.id, "index": index},
-                        "fields": "index",
-                    }
-                }
-            ]
-        }
-
-        res = self.client.batch_update(self.spreadsheet_id, body)
-        self._properties["index"] = index
-        return res
 
     def _auto_resize(
         self, start_index: int, end_index: int, dimension: Dimension
@@ -2190,18 +1671,6 @@ class Worksheet:
         """
         return self.delete_dimension(Dimension.rows, start_index, end_index)
 
-    def delete_columns(
-        self, start_index: int, end_index: Optional[int] = None
-    ) -> JSONResponse:
-        """Deletes multiple columns from the worksheet at the specified index.
-
-        :param int start_index: Index of a first column for deletion.
-        :param int end_index: Index of a last column for deletion.
-            When end_index is not specified this method only deletes a single
-            column at ``start_index``.
-        """
-        return self.delete_dimension(Dimension.cols, start_index, end_index)
-
     def clear(self) -> JSONResponse:
         """Clears all cells in the worksheet."""
         return self.client.values_clear(
@@ -2543,38 +2012,6 @@ class Worksheet:
         )
 
     @cast_to_a1_notation
-    def merge_cells(self, name: str, merge_type: str = MergeType.merge_all) -> Any:
-        """Merge cells.
-
-        :param str name: Range name in A1 notation, e.g. 'A1:A5'.
-        :param merge_type: (optional) one of ``MergeType.merge_all``,
-            ``MergeType.merge_columns``, or ``MergeType.merge_rows``. Defaults to ``MergeType.merge_all``.
-            See `MergeType`_ in the Sheets API reference.
-        :type merge_type: :namedtuple:`~gspread.utils.MergeType`
-
-        Alternatively, you may specify numeric boundaries. All values
-        index from 1 (one):
-
-        :param int first_row: First row number
-        :param int first_col: First column number
-        :param int last_row: Last row number
-        :param int last_col: Last column number
-
-        :returns: the response body from the request
-        :rtype: dict
-
-        .. _MergeType: https://developers.google.com/sheets/api/reference/rest/v4/spreadsheets/request#MergeType
-
-        """
-        grid_range = a1_range_to_grid_range(name, self.id)
-
-        body = {
-            "requests": [{"mergeCells": {"mergeType": merge_type, "range": grid_range}}]
-        }
-
-        return self.client.batch_update(self.spreadsheet_id, body)
-
-    @cast_to_a1_notation
     def unmerge_cells(self, name: str) -> JSONResponse:
         """Unmerge cells.
 
@@ -2835,16 +2272,6 @@ class Worksheet:
 
         .. versionadded:: 5.9
         """
-        self.update_notes(notes)
-
-    def clear_notes(self, ranges: Iterable[str]) -> None:
-        """Clear all notes located at the at the coordinates
-        pointed to by ``ranges``.
-
-        :param ranges list: List of A1 coordinates where to clear the notes.
-            e.g. ``["A1", "GH42", "D7"]``
-        """
-        notes = {range: "" for range in ranges}
         self.update_notes(notes)
 
     @cast_to_a1_notation
@@ -3258,52 +2685,6 @@ class Worksheet:
                         "destination": a1_range_to_grid_range(dest, self.id),
                         "pasteType": paste_type,
                         "pasteOrientation": paste_orientation,
-                    }
-                }
-            ]
-        }
-
-        return self.client.batch_update(self.spreadsheet_id, body)
-
-    def cut_range(
-        self,
-        source: str,
-        dest: str,
-        paste_type: PasteType = PasteType.normal,
-    ) -> JSONResponse:
-        """Moves a range of data form source to dest
-
-        .. note::
-
-           ``paste_type`` values are explained here: `Paste Types`_
-
-           .. _Paste Types: https://developers.google.com/sheets/api/reference/rest/v4/spreadsheets/request#pastetype
-
-        :param str source: The A1 notation of the source range to move
-        :param str dest: The A1 notation of the destination where to paste the data
-            **it must be a single cell** in the A1 notation. ex: G16
-        :param paste_type: the paste type to apply. Many paste type are available from
-            the Sheet API, see above note for detailed values for all values and their effects.
-            Defaults to ``PasteType.normal``
-        :type paste_type: :class:`~gspread.utils.PasteType`
-        """
-
-        # in the cut/paste request, the destination object
-        # is a `gridCoordinate` and not a `gridRang`
-        # it has different object keys
-        grid_dest = a1_range_to_grid_range(dest, self.id)
-
-        body = {
-            "requests": [
-                {
-                    "cutPaste": {
-                        "source": a1_range_to_grid_range(source, self.id),
-                        "destination": {
-                            "sheetId": grid_dest["sheetId"],
-                            "rowIndex": grid_dest["startRowIndex"],
-                            "columnIndex": grid_dest["startColumnIndex"],
-                        },
-                        "pasteType": paste_type,
                     }
                 }
             ]
