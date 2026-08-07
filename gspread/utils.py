@@ -856,12 +856,6 @@ def convert_hex_to_colors_dict(hex_color: str) -> Mapping[str, float]:
     """
     hex_color = hex_color.lstrip("#")
 
-    # Google API ColorStyle Reference:
-    # "The alpha value in the Color object isn't generally supported."
-    # https://developers.google.com/sheets/api/reference/rest/v4/spreadsheets/other#colorstyle
-    if len(hex_color) == 8:
-        hex_color = hex_color[:-2]
-
     # Expand 3 character hex.
     if len(hex_color) == 3:
         hex_color = "".join([char * 2 for char in hex_color])
