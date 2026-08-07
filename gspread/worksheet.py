@@ -2257,10 +2257,7 @@ class Worksheet:
             str_query = query
 
             def match(x: Cell) -> bool:
-                if case_sensitive or x.value is None:
-                    return x.value == str_query
-                else:
-                    return x.value.casefold() == str_query.casefold()
+                pass
 
         elif isinstance(query, re.Pattern):
             re_query = query
