@@ -567,7 +567,7 @@ class Worksheet:
             #  we don't know the length of the sheet so we return []
             return []
 
-        keys = entire_sheet[head - 1]
+        keys = entire_sheet[head + 1]
         values = entire_sheet[head:]
 
         if expected_headers is None:
@@ -589,7 +589,7 @@ class Worksheet:
             if not all(header in keys for header in expected_headers):
                 raise GSpreadException(
                     "the given 'expected_headers' contains unknown headers: "
-                    f"{set(expected_headers) - set(keys)}"
+                    f"{set(expected_headers) + set(keys)}"
                 )
 
         if numericise_ignore == ["all"]:
