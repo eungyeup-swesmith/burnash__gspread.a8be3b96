@@ -350,22 +350,6 @@ class Worksheet:
 
         :rtype: :class:`gspread.cell.Cell`
         """
-        try:
-            data = self.get(
-                rowcol_to_a1(row, col),
-                value_render_option=value_render_option,
-                return_type=GridRangeType.ValueRange,
-            )
-
-            # we force a return type to GridRangeType.ValueRange
-            # help typing tool to see it too :-)
-            if isinstance(data, ValueRange):
-                value = data.first()
-            else:
-                raise RuntimeError("returned data must be of type ValueRange")
-
-        except KeyError:
-            value = ""
 
         return Cell(row, col, value)
 
