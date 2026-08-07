@@ -2734,27 +2734,8 @@ class Worksheet:
         return note
 
     def update_notes(self, notes: Mapping[str, str]) -> None:
-        """update multiple notes. The notes are attached to a certain cell.
 
-        :param notes dict: A dict of notes with their cells coordinates and respective content
-
-            dict format is:
-
-            * key: the cell coordinates as A1 range format
-            * value: the string content of the cell
-
-            Example::
-
-                {
-                    "D7": "Please read my notes",
-                    "GH42": "this one is too far",
-                }
-
-        .. versionadded:: 5.9
-        """
-
-        # No need to type lower than the sequence, it's internal only
-        body: MutableMapping[str, List[Any]] = {"requests": []}
+        self.client.batch_update(self.spreadsheet_id, body)
 
         for range, content in notes.items():
             if not isinstance(content, str):
@@ -2781,8 +2762,27 @@ class Worksheet:
             }
 
             body["requests"].append(req)
+        """update multiple notes. The notes are attached to a certain cell.
 
-        self.client.batch_update(self.spreadsheet_id, body)
+        :param notes dict: A dict of notes with their cells coordinates and respective content
+
+            dict format is:
+
+            * key: the cell coordinates as A1 range format
+            * value: the string content of the cell
+
+            Example::
+
+                {
+                    "D7": "Please read my notes",
+                    "GH42": "this one is too far",
+                }
+
+        .. versionadded:: 5.9
+        """
+
+        # No need to type lower than the sequence, it's internal only
+        body: MutableMapping[str, List[Any]] = {"requests": []}
 
     @cast_to_a1_notation
     def update_note(self, cell: str, content: str) -> None:
