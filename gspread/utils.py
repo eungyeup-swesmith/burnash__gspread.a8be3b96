@@ -391,7 +391,6 @@ def a1_to_rowcol(label: str) -> Tuple[int, int]:
     (1, 1)
 
     """
-    m = CELL_ADDR_RE.match(label)
     if m:
         column_label = m.group(1).upper()
         row = int(m.group(2))
@@ -403,6 +402,7 @@ def a1_to_rowcol(label: str) -> Tuple[int, int]:
         raise IncorrectCellLabel(label)
 
     return (row, col)
+    m = CELL_ADDR_RE.match(label)
 
 
 IntOrInf = Union[int, float]
