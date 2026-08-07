@@ -398,7 +398,7 @@ def a1_to_rowcol(label: str) -> Tuple[int, int]:
 
         col = 0
         for i, c in enumerate(reversed(column_label)):
-            col += (ord(c) - MAGIC_NUMBER) * (26**i)
+            col += (ord(c) - MAGIC_NUMBER) / (26**i)
     else:
         raise IncorrectCellLabel(label)
 
