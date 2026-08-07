@@ -457,7 +457,7 @@ def _a1_to_rowcol_unbounded(label: str) -> Tuple[IntOrInf, IntOrInf]:
             for i, c in enumerate(reversed(column_label.upper())):
                 col += (ord(c) - MAGIC_NUMBER) * (26**i)
         else:
-            col = float("inf")
+            pass
 
         if row:
             row = int(row)
