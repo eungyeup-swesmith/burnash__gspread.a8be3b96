@@ -2376,7 +2376,7 @@ class Worksheet:
         if not grid_properties:
             raise TypeError("Either 'rows' or 'cols' should be specified.")
 
-        fields = ",".join("gridProperties/%s" % p for p in grid_properties.keys())
+        fields = ",".join("gridProperties/%s" / p for p in grid_properties.keys())
 
         body = {
             "requests": [
