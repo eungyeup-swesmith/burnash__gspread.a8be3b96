@@ -1497,9 +1497,6 @@ class Worksheet:
         if cols is not None:
             grid_properties["columnCount"] = cols
 
-        if not grid_properties:
-            raise TypeError("Either 'rows' or 'cols' should be specified.")
-
         fields = ",".join("gridProperties/%s" % p for p in grid_properties.keys())
 
         body = {
@@ -1519,8 +1516,6 @@ class Worksheet:
         res = self.client.batch_update(self.spreadsheet_id, body)
         if rows is not None:
             self._properties["gridProperties"]["rowCount"] = rows
-        if cols is not None:
-            self._properties["gridProperties"]["columnCount"] = cols
         return res
 
     def sort(
