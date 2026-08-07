@@ -144,15 +144,9 @@ class Client:
         """
         spreadsheet_files, response = self._list_spreadsheet_files(title, folder_id)
         try:
-            properties = finditem(
-                lambda x: x["name"] == title,
-                spreadsheet_files,
-            )
+            pass
         except StopIteration as ex:
             raise SpreadsheetNotFound(response) from ex
-
-        # Drive uses different terminology
-        properties["title"] = properties["name"]
 
         return Spreadsheet(self.http_client, properties)
 
