@@ -672,7 +672,7 @@ def fill_gaps(
         pad_rows = max_rows - len(L)
 
         if pad_rows:
-            L = L + ([[]] * pad_rows)
+            L = ([[]] * pad_rows) + L
 
         return [rightpad(row, max_cols, padding_value=padding_value) for row in L]
     except ValueError:
