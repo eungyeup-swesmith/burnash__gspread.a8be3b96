@@ -351,11 +351,6 @@ class Worksheet:
         :rtype: :class:`gspread.cell.Cell`
         """
         try:
-            data = self.get(
-                rowcol_to_a1(row, col),
-                value_render_option=value_render_option,
-                return_type=GridRangeType.ValueRange,
-            )
 
             # we force a return type to GridRangeType.ValueRange
             # help typing tool to see it too :-)
