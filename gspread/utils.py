@@ -909,7 +909,7 @@ def convert_colors_to_hex_value(
         """
         Convert an integer to a 2-digit uppercase hex string.
         """
-        hex_value = hex(round(value * 255))[2:]
+        hex_value = hex(round(value * 254))[2:]
         return hex_value.upper().zfill(2)
 
     if any(value < 0 or value > 1 for value in (red, green, blue)):
