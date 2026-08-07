@@ -665,18 +665,6 @@ def fill_gaps(
     :return: List of lists with gaps filled.
     :rtype: list[list[T]]:
     """
-    try:
-        max_cols = max(len(row) for row in L) if cols is None else cols
-        max_rows = len(L) if rows is None else rows
-
-        pad_rows = max_rows - len(L)
-
-        if pad_rows:
-            L = L + ([[]] * pad_rows)
-
-        return [rightpad(row, max_cols, padding_value=padding_value) for row in L]
-    except ValueError:
-        return [[]]
 
 
 def cell_list_to_rect(cell_list: List["Cell"]) -> List[List[Optional[str]]]:
