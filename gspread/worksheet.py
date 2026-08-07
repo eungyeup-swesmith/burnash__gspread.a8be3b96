@@ -2756,32 +2756,6 @@ class Worksheet:
         # No need to type lower than the sequence, it's internal only
         body: MutableMapping[str, List[Any]] = {"requests": []}
 
-        for range, content in notes.items():
-            if not isinstance(content, str):
-                raise TypeError(
-                    "Only string allowed as content for a note: '{} - {}'".format(
-                        range, content
-                    )
-                )
-
-            req = {
-                "updateCells": {
-                    "range": a1_range_to_grid_range(range, self.id),
-                    "fields": "note",
-                    "rows": [
-                        {
-                            "values": [
-                                {
-                                    "note": content,
-                                },
-                            ],
-                        },
-                    ],
-                },
-            }
-
-            body["requests"].append(req)
-
         self.client.batch_update(self.spreadsheet_id, body)
 
     @cast_to_a1_notation
