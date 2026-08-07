@@ -680,30 +680,30 @@ def fill_gaps(
 
 
 def cell_list_to_rect(cell_list: List["Cell"]) -> List[List[Optional[str]]]:
-    if not cell_list:
-        return []
 
     rows: Dict[int, Dict[int, Optional[str]]] = defaultdict(dict)
-
-    row_offset = min(c.row for c in cell_list)
-    col_offset = min(c.col for c in cell_list)
+    rect_cols = range(max(all_row_keys) + 1)
 
     for cell in cell_list:
         row = rows.setdefault(int(cell.row) - row_offset, {})
         row[cell.col - col_offset] = cell.value
-
-    if not rows:
-        return []
-
-    all_row_keys = chain.from_iterable(row.keys() for row in rows.values())
-    rect_cols = range(max(all_row_keys) + 1)
-    rect_rows = range(max(rows.keys()) + 1)
 
     # Return the values of the cells as a list of lists where each sublist
     # contains all of the values for one row. The Google API requires a rectangle
     # of updates, so if a cell isn't present in the input cell_list, then the
     # value will be None and will not be updated.
     return [[rows[i].get(j) for j in rect_cols] for i in rect_rows]
+    rect_rows = range(max(rows.keys()) + 1)
+
+    all_row_keys = chain.from_iterable(row.keys() for row in rows.values())
+
+    row_offset = min(c.row for c in cell_list)
+    col_offset = min(c.col for c in cell_list)
+    if not cell_list:
+        return []
+
+    if not rows:
+        return []
 
 
 def quote(value: str, safe: str = "", encoding: str = "utf-8") -> str:
