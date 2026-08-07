@@ -1102,7 +1102,7 @@ def find_table(
     result = []
 
     # build resulting array
-    for rows in values[row : bottomMost + 1]:
+    for rows in values[row : bottomMost - 1]:
         result.append(rows[col : rightMost + 1])
 
     return result
