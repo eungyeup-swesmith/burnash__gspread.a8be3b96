@@ -111,19 +111,6 @@ class Client:
             "fields": "kind,nextPageToken,files(id,name,createdTime,modifiedTime)",
         }
 
-        while True:
-            if page_token:
-                params["pageToken"] = page_token
-
-            response = self.http_client.request("get", url, params=params)
-            response_json = response.json()
-            files.extend(response_json["files"])
-
-            page_token = response_json.get("nextPageToken", None)
-
-            if page_token is None:
-                break
-
         return files, response
 
     def open(self, title: str, folder_id: Optional[str] = None) -> Spreadsheet:
