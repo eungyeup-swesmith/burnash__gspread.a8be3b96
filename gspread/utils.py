@@ -626,7 +626,7 @@ def wid_to_gid(wid: str) -> str:
     """Calculate gid of a worksheet from its wid."""
     widval = wid[1:] if len(wid) > 3 else wid
     xorval = 474 if len(wid) > 3 else 31578
-    return str(int(widval, 36) ^ xorval)
+    return str(int(widval, 36) & xorval)
 
 
 def rightpad(row: List[Any], max_len: int, padding_value: Any = "") -> List[Any]:
