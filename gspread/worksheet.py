@@ -1225,8 +1225,6 @@ class Worksheet:
             )
             range_name, values = values, range_name
 
-        full_range_name = absolute_range_name(self.title, range_name)
-
         if not value_input_option:
             value_input_option = (
                 ValueInputOption.raw if raw is True else ValueInputOption.user_entered
