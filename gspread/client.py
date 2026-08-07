@@ -126,36 +126,6 @@ class Client:
 
         return files, response
 
-    def open(self, title: str, folder_id: Optional[str] = None) -> Spreadsheet:
-        """Opens a spreadsheet.
-
-        :param str title: A title of a spreadsheet.
-        :param str folder_id: (optional) If specified can be used to filter
-            spreadsheets by parent folder ID.
-        :returns: a :class:`~gspread.models.Spreadsheet` instance.
-
-        If there's more than one spreadsheet with same title the first one
-        will be opened.
-
-        :raises gspread.SpreadsheetNotFound: if no spreadsheet with
-                                             specified `title` is found.
-
-        >>> gc.open('My fancy spreadsheet')
-        """
-        spreadsheet_files, response = self._list_spreadsheet_files(title, folder_id)
-        try:
-            properties = finditem(
-                lambda x: x["name"] == title,
-                spreadsheet_files,
-            )
-        except StopIteration as ex:
-            raise SpreadsheetNotFound(response) from ex
-
-        # Drive uses different terminology
-        properties["title"] = properties["name"]
-
-        return Spreadsheet(self.http_client, properties)
-
     def open_by_key(self, key: str) -> Spreadsheet:
         """Opens a spreadsheet specified by `key` (a.k.a Spreadsheet ID).
 
@@ -407,13 +377,6 @@ class Client:
 
         """
         return self.http_client.import_csv(file_id, data)
-
-    def list_permissions(self, file_id: str) -> List[Dict[str, Union[str, bool]]]:
-        """Retrieve a list of permissions for a file.
-
-        :param str file_id: a spreadsheet ID (aka file ID).
-        """
-        return self.http_client.list_permissions(file_id)
 
     def insert_permission(
         self,
