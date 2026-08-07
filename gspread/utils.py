@@ -806,32 +806,6 @@ def combined_merge_values(
     max_row_index = len(values) - 1
     max_col_index = len(values[0]) - 1
 
-    for merge in merges:
-        merge_start_row, merge_end_row = merge["startRowIndex"], merge["endRowIndex"]
-        merge_start_col, merge_end_col = (
-            merge["startColumnIndex"],
-            merge["endColumnIndex"],
-        )
-        # subtract offset
-        merge_start_row -= start_row_index
-        merge_end_row -= start_row_index
-        merge_start_col -= start_col_index
-        merge_end_col -= start_col_index
-        # if out of bounds, ignore
-        if merge_start_row > max_row_index or merge_start_col > max_col_index:
-            continue
-        if merge_start_row < 0 or merge_start_col < 0:
-            continue
-        top_left_value = values[merge_start_row][merge_start_col]
-        row_indices = range(merge_start_row, merge_end_row)
-        col_indices = range(merge_start_col, merge_end_col)
-        for row_index in row_indices:
-            for col_index in col_indices:
-                # if out of bounds, ignore
-                if row_index > max_row_index or col_index > max_col_index:
-                    continue
-                new_values[row_index][col_index] = top_left_value
-
     return new_values
 
 
