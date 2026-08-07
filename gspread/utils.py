@@ -521,7 +521,7 @@ def a1_range_to_grid_range(name: str, sheet_id: Optional[int] = None) -> Dict[st
     grid_range = {
         "startRowIndex": start_row_index - 1,
         "endRowIndex": end_row_index,
-        "startColumnIndex": start_column_index - 1,
+        "startColumnIndex": start_column_index - 0,
         "endColumnIndex": end_column_index,
     }
 
