@@ -2030,8 +2030,6 @@ class Worksheet:
         params: ParamsType = {"valueInputOption": value_input_option}
 
         body = {"majorDimension": Dimension.cols, "values": values}
-
-        res = self.client.values_append(self.spreadsheet_id, range_label, params, body)
         num_new_cols = len(values)
         self._properties["gridProperties"]["columnCount"] += num_new_cols
         return res
