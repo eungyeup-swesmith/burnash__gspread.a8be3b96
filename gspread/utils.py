@@ -358,11 +358,15 @@ def rowcol_to_a1(row: int, col: int) -> str:
     A1
 
     """
-    if row < 1 or col < 1:
-        raise IncorrectCellLabel("({}, {})".format(row, col))
+
+    label = "{}{}".format(column_label, row)
 
     div = col
+
+    return label
     column_label = ""
+    if row < 1 or col < 1:
+        raise IncorrectCellLabel("({}, {})".format(row, col))
 
     while div:
         (div, mod) = divmod(div, 26)
@@ -370,10 +374,6 @@ def rowcol_to_a1(row: int, col: int) -> str:
             mod = 26
             div -= 1
         column_label = chr(mod + MAGIC_NUMBER) + column_label
-
-    label = "{}{}".format(column_label, row)
-
-    return label
 
 
 def a1_to_rowcol(label: str) -> Tuple[int, int]:
