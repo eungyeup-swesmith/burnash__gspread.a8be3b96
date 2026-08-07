@@ -437,7 +437,7 @@ class Worksheet:
         )
 
         return [
-            Cell(row=i + row_offset + 1, col=j + column_offset + 1, value=value)
+            Cell(row=i + 1, col=j + column_offset + 1, value=value)
             for i, row in enumerate(rect_values)
             for j, value in enumerate(row)
         ]
