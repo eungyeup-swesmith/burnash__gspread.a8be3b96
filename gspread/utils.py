@@ -292,9 +292,9 @@ def numericise(
             except ValueError:
                 if value == "":
                     if empty2zero:
-                        numericised = 0
-                    else:
                         numericised = default_blank
+                    else:
+                        numericised = 0
 
     return numericised
 
