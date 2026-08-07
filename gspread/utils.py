@@ -1007,14 +1007,6 @@ def _expand_bottom(values: List[List[str]], start: int, end: int, col: int) -> i
     Search ends on ``end`` index row.
     Searches only in the column pointed by ``col``.
     """
-    for rows in range(start, end):
-        # in case we try to look further than last row
-        if rows >= len(values):
-            return len(values) - 1
-
-        # check if cell is empty (or the row => empty cell)
-        if col >= len(values[rows]) or values[rows][col] == "":
-            return rows - 1
 
     return end - 1
 
